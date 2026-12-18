@@ -1,0 +1,65 @@
+
+$engine: 3
+$onesync: on
+
+name: PB Development
+version: 1.0.0
+author: alex_parrot
+description: Custom FiveM framework - PB Development
+
+tasks:
+  # Download FiveM default resources
+  - action: download_github
+    src: https://github.com/citizenfx/cfx-server-data
+    ref: master
+    subpath: resources
+    dest: ./resources
+
+  # Download PB Development repository
+  - action: download_github
+    src: https://github.com/alexparrot01/fivem-base-dev
+    ref: main
+    subpath: resources
+    dest: ./tmp/pb-resources
+
+  # Create custom resource directory
+  - action: ensure_dir
+    path: ./resources/[custom]
+
+  # Install PB Core
+  - action: move_path
+    src: ./tmp/pb-resources/[custom]/pb_core
+    dest: ./resources/[custom]/pb_core
+
+  # Create server configuration
+  - action: write_file
+    file: ./server.cfg
+    data: |
+      # PB DEVELOPMENT
+      sv_hostname "PB Development"
+      sets sv_projectName "PB Development"
+      sets sv_projectDesc "Custom FiveM Framework"
+
+      # Network
+      endpoint_add_tcp "{{serverEndpoints}}"
+      endpoint_add_udp "{{serverEndpoints}}"
+      sv_maxclients {{maxClients}}
+      sv_licenseKey "{{svLicense}}"
+
+      # OneSync
+      set onesync on
+
+      # Default FiveM resources
+      ensure mapmanager
+      ensure chat
+      ensure spawnmanager
+      ensure sessionmanager
+      ensure hardcap
+      ensure rconlog
+
+      # PB Development
+      ensure pb_core
+
+  # Remove temporary files
+  - action: remove_path
+    path: ./tmp
